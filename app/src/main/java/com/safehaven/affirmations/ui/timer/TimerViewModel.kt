@@ -12,6 +12,8 @@ import com.safehaven.affirmations.domain.timer.TimerEngine
 import com.safehaven.affirmations.domain.timer.TimerPhase
 import com.safehaven.affirmations.domain.timer.TimerSessionState
 import com.safehaven.affirmations.domain.timer.TimerSoundOption
+import com.safehaven.affirmations.domain.mood.CalendarDayMood
+import com.safehaven.affirmations.domain.mood.CalendarMoodSample
 import com.safehaven.affirmations.domain.mood.MoodCalendarLogic
 import com.safehaven.affirmations.domain.mood.MoodGraphPeriod
 import com.safehaven.affirmations.domain.mood.canShiftPeriodForward
@@ -25,8 +27,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.ZoneId
@@ -65,24 +67,35 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
             val referenceMillis = periodReferenceMillis(MoodGraphPeriod.MONTH, offset, zoneId, locale)
             val bounds = moodPeriodBounds(MoodGraphPeriod.MONTH, referenceMillis, zoneId, locale)
             // Include timer, breathing, and visualization so past practice days stay marked.
-            sessionRepository.observeSessionsInRange(bounds.startMillis, bounds.endMillis).map { sessions ->
-                val practicedDates = MeditationCalendarLogic.practicedDatesFromCompletedAt(
-                    completedAtMillis = sessions.map { it.completedAt },
-                    zoneId = zoneId,
-                )
-                MeditationCalendarUiState(
-                    days = MeditationCalendarLogic.buildMonthGrid(
-                        yearMonth = MeditationCalendarLogic.yearMonthFromOffset(offset, zoneId),
-                        practicedDates = practicedDates,
+            sessionRepository.observeSessionsInRange(bounds.startMillis, bounds.endMillis)
+                .combine(reflectionRepository.observeAll()) { sessions, reflections ->
+                    val practicedDates = MeditationCalendarLogic.practicedDatesFromCompletedAt(
+                        completedAtMillis = sessions.map { it.completedAt },
                         zoneId = zoneId,
-                        locale = locale,
-                    ),
-                    weekdayHeaders = MoodCalendarLogic.weekdayHeaders(locale),
-                    monthTitle = moodPeriodTitle(MoodGraphPeriod.MONTH, offset, zoneId, locale),
-                    monthOffset = offset,
-                    canGoForward = canShiftPeriodForward(offset),
-                )
-            }
+                    )
+                    val moodByDate = CalendarDayMood.latestMoodByDate(
+                        samples = reflections.map { reflection ->
+                            CalendarMoodSample(
+                                completedAtMillis = reflection.completedAt,
+                                moodLevel = reflection.moodLevel,
+                            )
+                        },
+                        zoneId = zoneId,
+                    )
+                    MeditationCalendarUiState(
+                        days = MeditationCalendarLogic.buildMonthGrid(
+                            yearMonth = MeditationCalendarLogic.yearMonthFromOffset(offset, zoneId),
+                            practicedDates = practicedDates,
+                            zoneId = zoneId,
+                            locale = locale,
+                            moodByDate = moodByDate,
+                        ),
+                        weekdayHeaders = MoodCalendarLogic.weekdayHeaders(locale),
+                        monthTitle = moodPeriodTitle(MoodGraphPeriod.MONTH, offset, zoneId, locale),
+                        monthOffset = offset,
+                        canGoForward = canShiftPeriodForward(offset),
+                    )
+                }
         }
         .stateIn(
             scope = viewModelScope,
