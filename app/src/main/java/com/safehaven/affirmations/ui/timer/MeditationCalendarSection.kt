@@ -6,8 +6,9 @@ import androidx.compose.ui.res.stringResource
 import com.safehaven.affirmations.R
 import com.safehaven.affirmations.domain.timer.MeditationCalendarDay
 import com.safehaven.affirmations.ui.components.CalendarDayCell
-import com.safehaven.affirmations.ui.components.CalendarLegend
+import com.safehaven.affirmations.ui.components.CalendarMoodLegend
 import com.safehaven.affirmations.ui.components.MonthCalendarCard
+import com.safehaven.affirmations.ui.components.moodColor
 
 @Composable
 fun MeditationCalendarSection(
@@ -33,13 +34,14 @@ fun MeditationCalendarSection(
             CalendarDayCell(
                 dayOfMonth = day.date.dayOfMonth,
                 inMonth = day.inMonth,
-                highlighted = day.practiced,
+                highlighted = day.practiced || day.moodLevel != null,
+                highlightColor = day.moodLevel?.let { moodColor(it).copy(alpha = 0.85f) },
                 modifier = cellModifier,
             )
         },
         legend = {
-            CalendarLegend(
-                highlightedLabel = stringResource(R.string.calendar_meditated),
+            CalendarMoodLegend(
+                activityLabel = stringResource(R.string.calendar_meditated),
                 emptyLabel = stringResource(R.string.calendar_no_session),
             )
         },

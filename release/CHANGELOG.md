@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 2.1.1 - 2026-12-01
+
+### Calendars
+
+- Meditation, Affirmations, and Love List days use the happiness color from that day's latest assessment
+- A later session with no assessment keeps the earlier color for that day
+
+### Thermometers
+
+- Each thermometer shows tick marks at 0, 25, 50, 75, and 100
+
 ## 2.1.0 - 2026-10-19
 
 ### Navigation

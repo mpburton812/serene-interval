@@ -17,8 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.safehaven.affirmations.domain.mood.MoodScale
 import com.safehaven.affirmations.ui.mood.MoodPeriodNavigator
 import com.safehaven.affirmations.ui.theme.SerenePrimary
 import com.safehaven.affirmations.ui.theme.SereneSpacing
@@ -107,15 +109,16 @@ fun CalendarDayCell(
     inMonth: Boolean,
     highlighted: Boolean,
     modifier: Modifier = Modifier,
+    highlightColor: Color? = null,
 ) {
     val background = when {
         !inMonth -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
-        highlighted -> CalendarHighlightColor
+        highlighted -> highlightColor ?: CalendarHighlightColor
         else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
     }
     val textColor = when {
         !inMonth -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
-        highlighted -> Color.White
+        highlighted -> if (background.luminance() > 0.62f) Color(0xFF1C1B1F) else Color.White
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Box(
@@ -149,6 +152,38 @@ fun CalendarLegend(
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
             label = emptyLabel,
         )
+    }
+}
+
+@Composable
+fun CalendarMoodLegend(
+    activityLabel: String,
+    emptyLabel: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(SereneSpacing.gutter, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            (MoodScale.MIN..MoodScale.MAX).forEach { level ->
+                CalendarLegendSwatch(color = moodColor(level), label = MoodScale.label(level))
+            }
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(SereneSpacing.gutter, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CalendarLegendSwatch(color = CalendarHighlightColor, label = activityLabel)
+            CalendarLegendSwatch(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                label = emptyLabel,
+            )
+        }
     }
 }
 
