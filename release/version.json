@@ -1,9 +1,9 @@
 ﻿{
-    "versionCode":  45,
-    "versionName":  "2.1.0",
-    "apkUrl":  "https://github.com/mpburton812/serene-interval/releases/download/v2.1.0/safehaven.apk",
-    "expectedSha256":  "0322ea38f879772928d2e1371f093f6523b318db8e233d4010ef8a01d6fe0e64",
-    "releaseNotes":  "The Visuals tab is gone. Living Flower and Thermometers can be Quick Start shortcuts.",
+    "versionCode":  46,
+    "versionName":  "2.1.1",
+    "apkUrl":  "https://github.com/mpburton812/serene-interval/releases/download/v2.1.1/safehaven.apk",
+    "expectedSha256":  "2e8ecd6cd66007f0a2f1c91b2c774bde0e7f736155e0a216d51fb78c07ea0070",
+    "releaseNotes":  "Calendar days use the latest happiness color. Thermometers show marks at 0, 25, 50, 75, and 100.",
     "minVersionCode":  1
 }
 
