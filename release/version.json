@@ -1,9 +1,9 @@
 ﻿{
-    "versionCode":  39,
-    "versionName":  "2.0.5",
-    "apkUrl":  "https://github.com/mpburton812/serene-interval/releases/download/v2.0.5/safehaven.apk",
-    "expectedSha256":  "e8a9ab80b40d26ecd15799dcb87ab5344b1c8a8d9104111704df525e79651017",
-    "releaseNotes":  "Capture Thought and Anxiety Log keep the text field visible when the keyboard opens.",
+    "versionCode":  46,
+    "versionName":  "2.1.1",
+    "apkUrl":  "https://github.com/mpburton812/serene-interval/releases/download/v2.1.1/safehaven.apk",
+    "expectedSha256":  "2e8ecd6cd66007f0a2f1c91b2c774bde0e7f736155e0a216d51fb78c07ea0070",
+    "releaseNotes":  "Calendar days use the latest happiness color. Thermometers show marks at 0, 25, 50, 75, and 100.",
     "minVersionCode":  1
 }
 
