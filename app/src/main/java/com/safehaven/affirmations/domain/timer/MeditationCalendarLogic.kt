@@ -11,6 +11,7 @@ data class MeditationCalendarDay(
     val date: LocalDate,
     val inMonth: Boolean,
     val practiced: Boolean,
+    val moodLevel: Int? = null,
 )
 
 object MeditationCalendarLogic {
@@ -19,6 +20,7 @@ object MeditationCalendarLogic {
         practicedDates: Set<LocalDate>,
         zoneId: ZoneId = ZoneId.systemDefault(),
         locale: Locale = Locale.getDefault(),
+        moodByDate: Map<LocalDate, Int> = emptyMap(),
     ): List<MeditationCalendarDay> {
         val weekFields = java.time.temporal.WeekFields.of(locale)
         val firstOfMonth = yearMonth.atDay(1)
@@ -33,6 +35,7 @@ object MeditationCalendarLogic {
                 date = cursor,
                 inMonth = cursor.month == yearMonth.month && cursor.year == yearMonth.year,
                 practiced = cursor in practicedDates,
+                moodLevel = moodByDate[cursor],
             )
             cursor = cursor.plusDays(1)
         }

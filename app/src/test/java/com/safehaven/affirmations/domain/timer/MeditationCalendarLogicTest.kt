@@ -26,6 +26,20 @@ class MeditationCalendarLogicTest {
     }
 
     @Test
+    fun buildMonthGrid_copiesMoodOntoMatchingDayOnly() {
+        val moodDate = LocalDate.of(2026, 6, 5)
+        val grid = MeditationCalendarLogic.buildMonthGrid(
+            yearMonth = YearMonth.of(2026, 6),
+            practicedDates = setOf(moodDate),
+            zoneId = zoneId,
+            moodByDate = mapOf(moodDate to 3),
+        )
+
+        assertEquals(3, grid.first { it.date == moodDate }.moodLevel)
+        assertEquals(null, grid.first { it.date == LocalDate.of(2026, 6, 6) }.moodLevel)
+    }
+
+    @Test
     fun practicedDatesFromCompletedAt_groupsByLocalDate() {
         val day = LocalDate.of(2026, 6, 8)
         val millis = listOf(

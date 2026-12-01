@@ -18,11 +18,13 @@ class AffirmationCalendarLogicTest {
             yearMonth = YearMonth.of(2026, 6),
             reviewedDates = reviewed,
             zoneId = zoneId,
+            moodByDate = mapOf(LocalDate.of(2026, 6, 5) to 4),
         )
 
         assertTrue(grid.first { it.date == LocalDate.of(2026, 6, 5) }.reviewed)
         assertTrue(grid.first { it.date == LocalDate.of(2026, 6, 12) }.reviewed)
         assertFalse(grid.first { it.date == LocalDate.of(2026, 6, 6) }.reviewed)
+        assertEquals(4, grid.first { it.date == LocalDate.of(2026, 6, 5) }.moodLevel)
     }
 
     @Test

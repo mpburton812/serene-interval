@@ -1,5 +1,6 @@
 package com.safehaven.affirmations.ui.thermometer
 
+import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -9,6 +10,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.safehaven.affirmations.domain.thermometer.ThermometerLiquid
 import com.safehaven.affirmations.domain.thermometer.ThermometerRules
@@ -27,15 +30,17 @@ fun ThermometerGraphic(
     val fill = if (score == null) Color(0xFFB0BEC5) else thermometerMercuryColor(liquid)
     Canvas(
         modifier = modifier
-            .width(56.dp)
+            .width(96.dp)
             .height(160.dp),
     ) {
-        val stemWidth = size.width * 0.34f
-        val bulbRadius = size.width * 0.38f
-        val stemLeft = (size.width - stemWidth) / 2f
+        // Glass stays centered in the left 56.dp so ticks and labels sit in the right gutter.
+        val glassSpan = 56.dp.toPx()
+        val stemWidth = glassSpan * 0.34f
+        val bulbRadius = glassSpan * 0.38f
+        val stemLeft = (glassSpan - stemWidth) / 2f
         val stemTop = size.height * 0.06f
         val stemBottom = size.height - bulbRadius * 1.35f
-        val bulbCenter = Offset(size.width / 2f, size.height - bulbRadius * 0.95f)
+        val bulbCenter = Offset(glassSpan / 2f, size.height - bulbRadius * 0.95f)
 
         drawRoundRect(
             color = Color.White.copy(alpha = 0.85f),
@@ -68,6 +73,33 @@ fun ThermometerGraphic(
                 color = Color(0xFFCFD8DC),
                 radius = bulbRadius * 0.72f,
                 center = bulbCenter,
+            )
+        }
+
+        val labelPaint = Paint().apply {
+            isAntiAlias = true
+            color = Color(0xFF546E7A).toArgb()
+            textSize = 10.dp.toPx()
+            textAlign = Paint.Align.LEFT
+        }
+        val native = drawContext.canvas.nativeCanvas
+        val tickStart = stemLeft + stemWidth + 3.dp.toPx()
+        val tickLength = 8.dp.toPx()
+        val labelX = tickStart + tickLength + 2.dp.toPx()
+        listOf(0, 25, 50, 75, 100).forEach { tick ->
+            val y = stemBottom - (stemBottom - stemTop - stemWidth) *
+                (tick / ThermometerRules.MAX_SCORE.toFloat())
+            drawLine(
+                color = Color(0xFF78909C),
+                start = Offset(tickStart, y),
+                end = Offset(tickStart + tickLength, y),
+                strokeWidth = 1.5.dp.toPx(),
+            )
+            native.drawText(
+                tick.toString(),
+                labelX,
+                y + labelPaint.textSize / 3f,
+                labelPaint,
             )
         }
     }
