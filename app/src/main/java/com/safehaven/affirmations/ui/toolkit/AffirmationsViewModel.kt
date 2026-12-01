@@ -12,6 +12,8 @@ import com.safehaven.affirmations.data.local.AffirmationEntity
 import com.safehaven.affirmations.domain.affirmations.AffirmationCalendarLogic
 import com.safehaven.affirmations.domain.affirmations.AffirmationListKind
 import com.safehaven.affirmations.domain.affirmations.AffirmationReviewLogic
+import com.safehaven.affirmations.domain.mood.CalendarDayMood
+import com.safehaven.affirmations.domain.mood.CalendarMoodSample
 import com.safehaven.affirmations.domain.mood.MoodCalendarLogic
 import com.safehaven.affirmations.domain.mood.MoodGraphPeriod
 import com.safehaven.affirmations.domain.mood.MoodScale
@@ -97,12 +99,17 @@ class AffirmationsViewModel(
                     completedAtMillis = sessions.map { it.completedAt },
                     zoneId = zoneId,
                 )
+                val moodByDate = CalendarDayMood.latestMoodByDate(
+                    sessions.map { CalendarMoodSample(it.completedAt, it.moodLevel) },
+                    zoneId,
+                )
                 AffirmationCalendarUiState(
                     days = AffirmationCalendarLogic.buildMonthGrid(
                         yearMonth = AffirmationCalendarLogic.yearMonthFromOffset(offset, zoneId),
                         reviewedDates = reviewedDates,
                         zoneId = zoneId,
                         locale = locale,
+                        moodByDate = moodByDate,
                     ),
                     weekdayHeaders = MoodCalendarLogic.weekdayHeaders(locale),
                     monthTitle = moodPeriodTitle(MoodGraphPeriod.MONTH, offset, zoneId, locale),

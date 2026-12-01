@@ -11,6 +11,7 @@ data class AffirmationCalendarDay(
     val date: LocalDate,
     val inMonth: Boolean,
     val reviewed: Boolean,
+    val moodLevel: Int? = null,
 )
 
 object AffirmationCalendarLogic {
@@ -19,6 +20,7 @@ object AffirmationCalendarLogic {
         reviewedDates: Set<LocalDate>,
         zoneId: ZoneId = ZoneId.systemDefault(),
         locale: Locale = Locale.getDefault(),
+        moodByDate: Map<LocalDate, Int> = emptyMap(),
     ): List<AffirmationCalendarDay> {
         val weekFields = java.time.temporal.WeekFields.of(locale)
         val firstOfMonth = yearMonth.atDay(1)
@@ -33,6 +35,7 @@ object AffirmationCalendarLogic {
                 date = cursor,
                 inMonth = cursor.month == yearMonth.month && cursor.year == yearMonth.year,
                 reviewed = cursor in reviewedDates,
+                moodLevel = moodByDate[cursor],
             )
             cursor = cursor.plusDays(1)
         }
